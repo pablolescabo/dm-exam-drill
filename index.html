@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM Exam Drill</title>
+<meta name="claude:search" content="An exam practice drill for a university Data Mining course: short scenario questions on data, classification, text mining, clustering and association rules, in the style of a final exam. Each question card has buttons that reveal hints one at a time, the key points to remember, and the expected answer with its reasoning. Looks like an exam booklet page with a bold red accent; filter by chapter, mark questions to review, and track progress.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, focused and calm, one loud accent
+   IDEA an exam booklet page: marks in the margin, ruled answer space, a red examiner's pen
+   PICTURE the question card itself, large, with drawn plots where the question needs one
+   COLOUR white ground, black ink, vermilion pen #ff4a1c, concrete grey panels; night on #120d0b
+   TYPE Sofia Sans Condensed 800 for titles and marks + Instrument Sans for text
+   LAYOUT laptop: card left (2/3), progress and filters right; phone: title, chips, card, progress */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--soft:light-dark(#5b5754,#b9aea8);--panel:light-dark(#f1f0ed,#1f1916);--line:light-dark(#d8d6d1,#3a302b);--red:light-dark(#e63d12,#ff6a40);--redbg:light-dark(#fff0eb,#2c1610);--ok:light-dark(#1f6f43,#6fd39b);--mid:light-dark(#9a6a00,#f0c35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;letter-spacing:-.02em;line-height:1.05}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:24px max(4vw,16px) 12px;border-bottom:3px solid var(--ink)}
+.top h1{font-size:clamp(34px,5vw,52px);margin:0;font-weight:800}
+.top p{margin:6px 0 14px;color:var(--soft);max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{min-height:40px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip .n{opacity:.6;font-weight:500;margin-left:4px}
+.tog{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin-left:6px;min-height:40px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+</style>
+<header class="top">
+  <h1>Data Mining exam drill</h1>
+  <p>Questions in the style of the ISA 5810 final, with no calculations. Draft your answer, then use the hints, key points and expected answer.</p>
+  <div class="chips" id="chips"></div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;padding:24px max(4vw,16px) 48px;max-width:1240px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{border:2px solid var(--ink);background:var(--bg);position:relative}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px 18px;border-bottom:1.5px solid var(--line);font-size:14px;color:var(--soft)}
+.marks{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px;color:var(--red)}
+.tag{font-weight:600;color:var(--ink)}
+.new{background:var(--red);color:#fff;padding:2px 10px;border-radius:999px;font-weight:600;font-size:13px}
+.echo{border:1px solid var(--line);padding:2px 10px;border-radius:999px;font-size:13px}
+.qbody{padding:18px 18px 6px}
+.qtext{font-size:19px;line-height:1.5}
+.qtext ul,.qtext ol{margin:8px 0;padding-left:22px}
+.qtext li{margin:4px 0}
+.fig{margin:14px 0 4px;border:1px solid var(--line);background:var(--panel)}
+.fig svg{display:block;width:100%;height:auto}
+.fig svg text{font:13px "Instrument Sans",sans-serif;fill:var(--ink)}
+.draft{display:block;width:100%;min-height:110px;margin:14px 0 4px;padding:10px 12px;font:16px/1.6 "Instrument Sans",sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:0;background:repeating-linear-gradient(var(--bg) 0 25px,var(--line) 25px 26px);resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 16px}
+.b{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--bg);font-weight:600}
+.b:hover{background:var(--panel)}
+.b.pri{background:var(--red);border-color:var(--red);color:#fff}
+.b.pri:hover{filter:brightness(1.07)}
+.b[disabled]{opacity:.45;cursor:default}
+.rev{margin:0 18px 16px;padding:14px 16px;border-left:4px solid var(--ink);background:var(--panel)}
+.rev h3{margin:0 0 6px;font-size:22px;font-weight:800}
+.rev.ans{border-color:var(--red);background:var(--redbg)}
+.rev ul{margin:6px 0;padding-left:20px}
+.rev li{margin:4px 0}
+.rev p{margin:6px 0}
+.why{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.rate{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;border-top:1.5px solid var(--line)}
+.rate span{font-weight:600;margin-right:4px}
+.rb{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);background:transparent;font-weight:600}
+.rb[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.nav{margin-left:auto;display:flex;gap:10px}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);padding:10px;font-size:14px;line-height:1.35}
+.empty{padding:40px 18px;text-align:center;color:var(--soft)}
+</style>
+<main class="wrap">
+  <section>
+    <article class="card" id="card" aria-live="polite"></article>
+    <p style="font-size:13px;color:var(--soft);margin:10px 2px 0">Keys: N next, P previous, H hint, K key points, A answer. Questions are original practice items written from the course handouts and the 2019 sample exam.</p>
+  </section>
+
+<style>
+.side h2{font-size:28px;margin:0 0 10px;font-weight:800}
+.box{border:1.5px solid var(--line);background:var(--panel);padding:16px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.bar{height:12px;background:var(--bg);border:1px solid var(--line);display:flex}
+.bar i{display:block;height:100%}
+.cnt{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:8px}
+.legend b{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.side .b{width:100%;margin-top:8px}
+.plan li{margin:4px 0;font-size:15px}
+</style>
+  <aside class="side">
+    <div class="box">
+      <h2>Your progress</h2>
+      <div id="prog"></div>
+      <div class="legend"><span><b style="background:var(--ok)"></b>Nailed it</span><span><b style="background:var(--mid)"></b>Partly</span><span><b style="background:var(--red)"></b>Review again</span></div>
+      <button class="b" id="reviewBtn">Drill only questions to review</button>
+      <button class="b" id="resetBtn">Reset my ratings</button>
+    </div>
+    <div class="box">
+      <h2>How to answer</h2>
+      <ol class="plan" style="padding-left:20px;margin:0">
+        <li>State your choice in the first line.</li>
+        <li>Give the reason, using the course term (recall, density, lift…).</li>
+        <li>Say why the alternative is worse.</li>
+        <li>Add one limitation or condition.</li>
+      </ol>
+    </div>
+  </aside>
+</main>
+
+<script>
+{
+const CH={data:"Data",cls:"Classification",text:"Text mining",clu:"Clustering",asr:"Association rules",mix:"Mixed"};
+const Q=[
+/* ---------- DATA ---------- */
+{id:"d1",ch:"data",m:5,echo:"Q1.1",q:`A ride-hailing company stores these attributes per trip: <b>Driver ID</b>, <b>Trip distance (km)</b>, <b>Pickup timestamp</b>, <b>Customer satisfaction</b> (very unhappy → very happy), <b>Car colour</b>, <b>Surge level</b> (none / low / high), <b>Outside temperature (°C)</b>.<ol><li>Give the type of each attribute.</li><li>The team wants to run association-rule mining on trips. Which attributes must be transformed first, how, and what is the trade-off?</li></ol>`,
+h:["Ask three questions per attribute: is there an order? Are the gaps equal? Is there a true zero?","Association rules work on items (categories), not on continuous numbers."],
+k:["Nominal: identifiers and labels. Ordinal: ordered categories. Interval: meaningful differences, no true zero (°C, dates). Ratio: true zero (km, money).","Discretization turns continuous attributes into ordinal items.","Interval size trade-off: too small → too little support; too large → too little confidence."],
+a:`<ul><li>Driver ID: nominal. Car colour: nominal.</li><li>Satisfaction and surge level: ordinal.</li><li>Pickup timestamp and temperature (°C): interval (0 °C is not "no temperature").</li><li>Trip distance: ratio (0 km = no trip, 10 km = twice 5 km).</li></ul><p>Discretize distance (short / medium / long), timestamp (morning rush / daytime / evening / night) and temperature (cold / mild / hot) so each value becomes an item.</p>`,
+w:`The trade-off comes straight from the handout on quantitative rules: if intervals are too narrow, each item is rare and rules lack support; if too wide, rules become vague and lose confidence. You also lose information (2.1 km and 4.9 km both become "short").`},
+
+{id:"d2",ch:"data",m:4,q:`A health survey has an <b>Annual income</b> column. 30% of adults left it blank, and every row for a child is also blank. A colleague proposes to delete all rows with a missing income. What do you answer? Propose a better handling for each case.`,
+h:["Are the two kinds of blanks missing for the same reason?","Think about who tends to refuse to give their income. Is deleting them neutral?"],
+k:["Two causes of missing values: not collected (refused) vs not applicable (children).","Handling options: eliminate objects, estimate, ignore during analysis, replace with all possible values weighted by probability.","Deleting rows can bias the sample when missingness is not random."],
+a:`<p>Deleting is a bad idea: it removes 30% of adults plus all children and biases the data (people who refuse may be the richest or poorest).</p><ul><li><b>Children</b>: income is <i>not applicable</i>. Do not impute; mark it as a separate category or leave the attribute out of analyses that include children.</li><li><b>Adults who refused</b>: estimate the value (e.g., the mean or median of similar respondents by age, job, region), or replace with all possible values weighted by their probabilities, or ignore the attribute only in the analyses that need it.</li></ul>`,
+w:`Examiners look for the distinction between "not collected" and "not applicable", which is exactly how the handout classifies missing values, plus awareness that the fix depends on the cause.`},
+
+{id:"d3",ch:"data",m:3,q:`Two shops merge their customer databases. Many people appear twice, for example with a personal and a work email. Explain why these duplicates are a problem for (a) counting customers, (b) association rules on purchases, and (c) opinions measured from reviews.`,
+h:["What happens to frequencies when one person counts twice?","Remember the handout's example about a fake \"majority\"."],
+k:["Duplicate data is a major issue when merging heterogeneous sources.","Duplicates inflate counts and supports and can create a false majority.","Data cleaning = detecting and merging near-duplicates (name, phone, address)."],
+a:`<ul><li>(a) The number of customers is overestimated and per-customer averages (spend, visits) are wrong.</li><li>(b) Baskets of the same person are split or doubled, so supports and confidences are distorted; some itemsets look frequent only because one person counts twice.</li><li>(c) One opinion counts several times, which can create a false majority (like coordinated troll accounts).</li></ul><p>Fix: data cleaning, matching records on name, phone or address before analysis.</p>`,
+w:`The question tests whether you can link a data-quality problem to its effect on each later mining task, which is the KDD idea that pre-processing decides the quality of everything after it.`},
+
+{id:"d4",ch:"data",m:6,q:`Choose the most suitable similarity or distance measure for each case and justify:<ol type="A"><li>Two users of a music app, each described by which of 5,000 songs they have liked.</li><li>Two flats described by surface (m²), number of rooms and rent (NT$).</li><li>Two news articles of very different lengths, described by word counts.</li><li>Two patients described by height and weight, which are strongly correlated.</li></ol>`,
+h:["For A: what do two users have in common if both did NOT like 4,990 songs?","For B: what happens if one attribute is in thousands and another in units?"],
+k:["Jaccard for sparse binary data: ignores 0-0 matches. SMC would make everyone look similar.","Euclidean only after standardization when scales differ.","Cosine ignores vector length, so long and short documents compare fairly.","Mahalanobis takes the covariance (correlation) between attributes into account."],
+a:`<ul><li>A: <b>Jaccard</b>. Data is binary and sparse; shared non-likes say nothing, and SMC would count them.</li><li>B: <b>Euclidean after standardization</b>. Otherwise rent (thousands) dominates rooms (units).</li><li>C: <b>Cosine</b>. It compares the direction of word profiles, not their size, so length does not matter.</li><li>D: <b>Mahalanobis</b>. It corrects for correlated attributes so height and weight are not counted twice.</li></ul>`,
+w:`This mirrors Q1.3 of the sample exam: the marks come from the justification tied to the data's nature (binary/sparse, scale, length, correlation), not from the name alone.`},
+
+{id:"d5",ch:"data",m:5,q:`A team wants to cluster 50,000 customers using one column per product they bought (2,000 columns). The clusters make no sense. Explain what is happening and give two remedies.`,
+h:["What happens to distances when the number of dimensions explodes?","Look at the Preprocessing list in the handout: which tools reduce dimensions?"],
+k:["Curse of dimensionality: data becomes sparse, distance and density lose meaning.","Remedies: PCA / SVD, feature subset selection, aggregation (product → category)."],
+a:`<p>This is the <b>curse of dimensionality</b>: with 2,000 sparse columns, almost all customers are far from each other and the gap between the nearest and farthest neighbour shrinks, so distance-based clustering cannot find meaningful groups.</p><ul><li><b>Aggregate</b> products into categories (2,000 → about 30 columns).</li><li><b>Reduce dimensions</b> with PCA or SVD, keeping the components that capture most variation.</li><li><b>Select features</b>: drop rare or irrelevant products.</li></ul>`,
+w:`The handout's experiment (500 random points, max − min distance shrinking as dimensions grow) is the evidence to cite. Mentioning that clustering and outlier detection are the methods hurt most shows you understand why.`},
+
+{id:"d6",ch:"data",m:5,echo:"Q1.4",fig:"box",q:`40 buyers rated how much each aspect mattered when choosing a phone (1 to 10). The boxplot shows the distributions.<ol><li>Which aspect would you trust most as a feature to predict a purchase? Why?</li><li>What does the isolated dot above "Colour" mean?</li><li>For "Colour", would you report the mean or the median? Why?</li></ol>`,
+h:["A good feature is one buyers agree is important: look at both the height of the box and its width.","An isolated dot is drawn beyond the whiskers."],
+k:["Box = 25th to 75th percentile; line = median; whiskers = spread; dots = outliers.","High median + narrow box = consistent importance.","The mean is sensitive to outliers; the median is robust."],
+a:`<ul><li><b>Battery</b>: highest median and narrowest box, so buyers consistently rate it important. Camera is high but more spread out; Price is spread widely (buyers disagree).</li><li>The dot is an <b>outlier</b>: one buyer for whom colour mattered far more than for everyone else.</li><li>Report the <b>median</b>: that one extreme rating would pull the mean up.</li></ul>`,
+w:`Same reasoning as sample Q1.4. Name both criteria (level and spread) and connect the outlier to the mean-vs-median point from the summary statistics slides.`},
+
+{id:"d7",ch:"data",m:4,q:`To estimate customer satisfaction from 1 million product reviews, an analyst uses only the reviews posted during the last week before Lunar New Year. What is wrong with this sample, and how should it be drawn instead?`,
+h:["What is the key principle of effective sampling?","Is the last week before a holiday like the rest of the year?"],
+k:["A sample must be representative: same properties as the full data.","Use random or stratified sampling, and a size large enough to cover every group."],
+a:`<p>The sample is <b>not representative</b>: holiday buyers, gift products and delivery delays are over-represented, so satisfaction will be biased.</p><p>Draw a random sample across the whole year, or a <b>stratified</b> one (by month and product category) so every group is present, with enough reviews per group.</p>`,
+w:`The handout's key principle is "the sample is representative". The question checks that you can spot a time-based bias and propose stratification as the fix.`},
+
+{id:"d8",ch:"data",m:4,n:1,q:`A photo app lets users type "a sleeping dog" and returns matching photos, even though no photo has a caption. Explain the idea that makes this possible.`,
+h:["The handout's slide on multimodal data shows a dog photo and a sentence landing in the same place.","Two different encoders, one shared space."],
+k:["Multimodal data: text, images, audio, video, sensors.","Joint embedding space: each modality's encoder projects into the same vector space.","Search = nearest neighbours by similarity (e.g., cosine) in that space."],
+a:`<p>The app uses a <b>joint embedding space</b>. An image encoder and a text encoder are trained so that a photo and a sentence describing it are projected to nearby vectors. The query "a sleeping dog" is encoded, and the photos whose vectors are closest (e.g., highest cosine similarity) are returned.</p>`,
+w:`This topic is new in the 2026 handout (multimodal data). Use the exact phrase "joint embedding space" and link it back to similarity measures.`},
+
+{id:"d9",ch:"data",m:3,q:`A report shows bar charts of two campaigns' click rates, 96.1% and 97.4%, with the y-axis starting at 95%. The second bar looks three times taller. Which visualization principle is broken, and how do you fix it?`,
+h:["One of the do's and don'ts is about the true value represented by a graphical element."],
+k:["Principles: apprehension, clarity, consistency, efficiency, necessity, truthfulness.","Truncated axes exaggerate differences."],
+a:`<p><b>Truthfulness</b> (and apprehension): bar length no longer matches the value, so a 1.3-point gap looks huge. Start bars at zero, or use dots on a clearly labelled narrow scale and state the real difference.</p>`,
+w:`Short question, short answer: name the principle and give a concrete fix.`},
+
+/* ---------- CLASSIFICATION ---------- */
+{id:"c1",ch:"cls",m:8,echo:"Q2.1",q:`Pick the most suitable performance metric for each system and justify:<ol type="A"><li>An airport scanner that flags bags that may contain a weapon for manual search.</li><li>A restaurant app that shows each user only 5 "you will love this" suggestions.</li><li>Credit-card fraud detection where 0.1% of transactions are fraud. Why is accuracy useless here?</li><li>An automatic CV screener that rejects candidates before any human reads their CV.</li></ol>`,
+h:["For each case, ask: which mistake is worse, a false positive or a false negative?","For C, imagine a model that predicts \"not fraud\" for everything."],
+k:["Recall = TP/(TP+FN): use when missing a positive is costly.","Precision = TP/(TP+FP): use when a false alarm is costly or only the top few results are seen.","Accuracy is misleading with imbalanced classes; prefer recall, precision, F-measure or ROC-AUC."],
+a:`<ul><li>A: <b>Recall</b>. Missing a weapon is catastrophic; an extra manual search is cheap.</li><li>B: <b>Precision</b> (of the top 5). The user only sees 5 items, so each must be relevant; missing other good restaurants hardly matters.</li><li>C: A model that always says "not fraud" gets 99.9% accuracy and catches nothing. Use <b>recall</b> on the fraud class (with precision or F-measure, or ROC-AUC) to keep false alarms manageable.</li><li>D: <b>Precision of the "reject" decision</b>. Rejecting a good candidate (a false positive for "reject") is costly and unseen; uncertain cases should go to a human.</li></ul>`,
+w:`Exactly the structure of sample Q2.1. The examiner wants the cost of each error made explicit, not just the metric's name.`},
+
+{id:"c2",ch:"cls",m:6,echo:"Q2.2",q:`Three models are trained to predict loan default:<br><br>Model X: training accuracy 0.99, test accuracy 0.70<br>Model Y: training 0.79, test 0.77<br>Model Z: training 0.62, test 0.61<br><br>Which would you deploy? Diagnose the other two and suggest one remedy for each.`,
+h:["Compare test scores first, then the gap between training and test.","What does it mean when both scores are low?"],
+k:["Judge a model on test data, never on training data.","Overfitting: high training, much lower test score (memorization).","Underfitting: both errors high, model too simple.","Remedies: pruning, more data, simpler model (overfit); richer model or better features (underfit)."],
+a:`<ul><li>Deploy <b>Y</b>: best test accuracy and a small train–test gap, so it generalizes.</li><li><b>X overfits</b>: near-perfect on training but drops 29 points on test. Remedy: prune the tree (pre- or post-pruning), add training data, or use an ensemble such as Random Forest.</li><li><b>Z underfits</b>: both scores low, the model is too simple. Remedy: more informative features or a more expressive model.</li></ul>`,
+w:`Same logic as sample Q2.2. Name both failure modes with the course vocabulary and tie each remedy to its cause.`},
+
+{id:"c3",ch:"cls",m:5,q:`When growing a decision tree, why is a split that produces a node with 9 "yes" and 1 "no" preferred over one with 5 and 5? Then give two weaknesses of decision trees.`,
+h:["What do entropy and Gini measure?","Look at the handout's disadvantages slide: what shape do tree boundaries have?"],
+k:["Impurity measures (entropy, Gini, classification error) are lowest for pure nodes and highest at 50/50.","The best split maximizes information gain = drop in impurity.","Weaknesses: overfitting, rectangular (axis-parallel) splits, large trees need pruning, poor with streaming data."],
+a:`<p>A 9/1 node is almost pure, so its impurity (entropy, Gini) is low; a 5/5 node is maximally mixed. The tree chooses the split with the largest <b>information gain</b>, the largest drop in impurity, because pure nodes make confident predictions.</p><ul><li>It overfits easily if grown fully, so pruning is needed.</li><li>It splits on one attribute at a time (rectangular partitions), so it handles correlated features or diagonal boundaries poorly.</li><li>Also: greedy choices are not globally optimal; streaming data is hard to handle.</li></ul>`,
+w:`You do not need to compute entropy: describe what it measures and why purity matters.`},
+
+{id:"c4",ch:"cls",m:6,n:1,q:`Your team uses bagging (many decision trees on bootstrap samples, majority vote). A colleague suggests switching to Random Forest. What does Random Forest add, and why does that make the ensemble stronger? What do you give up compared with a single tree?`,
+h:["If one feature is very strong, what will almost every bagged tree split on first?","Averaging many similar opinions removes less error than averaging different ones."],
+k:["Bagging = bootstrap (sampling with replacement) + aggregating (majority vote); reduces variance.","Random Forest = bagging + random subset of features at each split (Breiman 2001).","Less correlated trees → errors cancel out → stronger forest.","Cost: interpretability (black box)."],
+a:`<p>Random Forest adds <b>random feature selection at each split</b>. In plain bagging, if one feature dominates, almost every tree splits on it first, so the trees are similar and make the same mistakes. Forcing each split to choose from a random subset makes trees <b>less correlated</b>, so their errors cancel out more when votes are combined, reducing variance further.</p><p>You lose the interpretability of a single small tree: hundreds of trees cannot be read as simple rules.</p>`,
+w:`New in 2026. Analogy for the exam: a jury whose members all read the same newspaper is less reliable than one whose members got their information from different sources.`},
+
+{id:"c5",ch:"cls",m:6,n:1,fig:"roc",q:`The figure shows ROC curves for two spam classifiers A and B, and the diagonal.<ol><li>What do the axes show, and what does one point on a curve represent?</li><li>Which classifier is better overall? What does an AUC of 0.5 mean?</li><li>For spam, which part of the curve matters most, and why?</li></ol>`,
+h:["Each point is one decision threshold.","For spam, a real email sent to the spam folder is the costly error. Which rate is that?"],
+k:["ROC: true positive rate (y) vs false positive rate (x) across thresholds.","AUC = area under the curve: 1 = perfect ranking, 0.5 = random.","Pick the operating point according to the cost of errors."],
+a:`<ul><li>Y = true positive rate (recall), X = false positive rate. Each point is the classifier at one threshold.</li><li><b>A</b> is better: its curve lies above B's everywhere, so its AUC is larger. AUC 0.5 is the diagonal: the model ranks spam no better than chance.</li><li>The <b>low-FPR region (left side)</b>: we must keep false positives (real emails flagged) very rare, so we compare which model catches the most spam while FPR stays near 0.</li></ul>`,
+w:`New in 2026. Link the ROC to Q2.1-style reasoning: the threshold you choose depends on which error costs more.`},
+
+{id:"c6",ch:"cls",m:5,q:`A hospital uses Naive Bayes to predict flu from fever, cough and sore throat. Explain the "naive" assumption, why it is wrong here, and why the model can still work. Which model from the course relaxes the assumption?`,
+h:["Are fever and cough independent once you know the patient has flu?","Naive Bayes only needs the right class to get the highest score, not exact probabilities."],
+k:["Naive Bayes: choose C maximizing P(C) × product of P(xₖ given C); attributes conditionally independent given the class.","In reality symptoms are dependent.","Bayesian networks model local dependencies: each variable depends on its parents."],
+a:`<p>"Naive" = all attributes are <b>conditionally independent given the class</b>, so the model multiplies one probability per symptom. Here symptoms are linked (fever and sore throat often come together), so the same evidence is counted twice.</p><p>It still works often because it only needs the correct class to get the highest score, and it is simple and needs little data.</p><p>A <b>Bayesian (belief) network</b> relaxes it: a graph encodes which variables depend on which (each depends on its parents), keeping probabilities but adding relationships.</p>`,
+w:`The handout uses the hospital example itself, so reuse its vocabulary: class-conditional independence, dependencies among symptoms, Pearl's networks.`},
+
+{id:"c7",ch:"cls",m:6,q:`For each situation, choose between a decision tree, kNN and SVM, and justify:<ol type="A"><li>A bank must explain every loan refusal to a regulator.</li><li>A movie platform recommends films liked by users with similar tastes.</li><li>Classifying documents with thousands of features where the classes are well separated.</li></ol>`,
+h:["Which model can be read as rules?","Which one is literally \"look at your nearest neighbours\"?","Which one looks for the largest margin?"],
+k:["Decision tree: interpretable, easy rules.","kNN: instance-based; predict from the k most similar examples; used for recommendation.","SVM: boundary with the largest margin, defined by support vectors; handles linear and nonlinear cases."],
+a:`<ul><li>A: <b>Decision tree</b>. Each refusal is a readable path ("income < X and missed payments > 2").</li><li>B: <b>kNN</b>. Represent users by ratings, find the k most similar users, recommend what they liked.</li><li>C: <b>SVM</b>. It finds the maximum-margin boundary, which generalizes well when classes are separable, even in high dimensions.</li></ul>`,
+w:`A comparison question: one advantage per model, matched to the scenario's main need (explainability, similarity, margin).`},
+
+{id:"c8",ch:"cls",m:5,n:1,q:`Explain why a CNN uses convolution and pooling layers for images instead of connecting every pixel to every neuron. Then explain the vanishing gradient problem and one fix mentioned in class.`,
+h:["Is a cat's ear the same pattern wherever it appears in the photo?","Sigmoid outputs are between 0 and 1; what happens when you multiply many small derivatives?"],
+k:["Convolution: small filters detect local patterns anywhere in the image; shared weights = far fewer parameters.","Pooling: keeps the strongest response, shrinks the map, less sensitive to small shifts.","Vanishing gradient: gradients shrink through many sigmoid layers, early layers learn slowly. ReLU = max(0, x) helps (AlexNet 2012)."],
+a:`<ul><li><b>Convolution</b>: patterns (edges, eyes) are small and appear anywhere; one small filter slides over the whole image, so the same weights detect the pattern everywhere, with far fewer parameters than full connections.</li><li><b>Pooling</b> (max): keeps the strongest response per region, reduces size and makes detection robust to small shifts. Stacking layers goes from simple to complex features, like simple and complex cells in the visual cortex.</li><li><b>Vanishing gradient</b>: during backpropagation through many sigmoid layers, gradients get multiplied by small values and shrink, so early layers barely learn. <b>ReLU</b> keeps a gradient of 1 for positive inputs, which eases this.</li></ul>`,
+w:`New in 2026 (CNN and deep-learning history). Use the course story: Neocognitron → LeNet → AlexNet with ReLU and GPUs.`},
+
+{id:"c9",ch:"cls",m:5,echo:"Q4.2",q:`Model M1 reaches 85% accuracy on 30 test instances. Model M2 reaches 75% on 5,000 test instances. Your manager wants to ship M1 "because it is 10 points better". What do you say? No calculation needed.`,
+h:["How sure can you be about a percentage measured on only 30 cases?","Think of a confidence interval for each model's true accuracy."],
+k:["Each prediction is a Bernoulli trial; the measured accuracy estimates the true accuracy.","Smaller test set → wider confidence interval.","Only conclude \"better\" if the difference is significant (intervals do not overlap, or the difference interval excludes 0)."],
+a:`<p>We cannot conclude M1 is better yet. 85% on 30 instances has a <b>very wide confidence interval</b> (a few lucky predictions change it a lot), while 75% on 5,000 is precise. M1's true accuracy could well be below 75%. We need a <b>test of significance</b>, ideally after testing M1 on a much larger test set, before choosing.</p>`,
+w:`This is the handout's own example and the same reasoning as the poll question in the sample exam: sample size controls how much a percentage can be trusted.`},
+
+{id:"c10",ch:"cls",m:4,n:1,q:`A Bayesian network for diagnosis links Smoking → Lung cancer → Positive X-ray. A doctor observes a positive X-ray. Describe what happens to the probabilities in the network, and why the network does not need the full joint distribution of all variables.`,
+h:["\"Evidence changes beliefs\" is a slide title.","Each variable only depends on its parents."],
+k:["Nodes = variables, edges = direct dependencies, probabilities quantify uncertainty.","Observing evidence updates probabilities, which propagate through the network.","Local dependencies + conditional independence → only P(variable given parents) is needed."],
+a:`<p>Observing a positive X-ray raises the probability of lung cancer, and that update <b>propagates</b> back to raise the probability that the patient smokes.</p><p>The network only stores, for each node, the probability given its <b>parents</b>. Other dependencies are handled by conditional independence, so the full joint table (which explodes with many variables) is never needed.</p>`,
+w:`New in 2026. Contrast with Naive Bayes in one sentence: the network keeps probabilities but adds relationships.`},
+
+{id:"c11",ch:"cls",m:3,q:`Why could Rosenblatt's perceptron (1957) not learn the XOR function, and what solved the problem?`,
+h:["Draw XOR's four points: can one straight line separate the classes?"],
+k:["A single-layer perceptron learns only a linear boundary.","XOR is not linearly separable (Minsky & Papert 1969).","Hidden layers + backpropagation (1986) learn nonlinear boundaries."],
+a:`<p>A single perceptron draws one straight line, and XOR's classes cannot be separated by one line. <b>Multilayer networks</b> with hidden layers, trained by <b>backpropagation</b>, combine several boundaries into a nonlinear one.</p>`,
+w:`Short history question: name the limit, the reason, the fix.`},
+
+/* ---------- TEXT ---------- */
+{id:"t1",ch:"text",m:5,q:`A system must recognise that "The film was brilliant" and "The movie was excellent" express the same opinion. Compare a TF-IDF bag-of-words representation with Word2Vec embeddings for this task.`,
+h:["How many words do the two sentences share after removing stop words?","What does Word2Vec learn from a word's context?"],
+k:["Bag of words: one dimension per term, no semantic relation between words, sparse.","Word2Vec: dense vectors learned from context; words used in similar contexts get similar vectors.","Synonyms (film/movie, brilliant/excellent) get similar Word2Vec vectors."],
+a:`<p>With <b>TF-IDF</b>, the sentences share no content words, so their cosine similarity is close to 0: bag of words has no notion that "film" and "movie" mean the same.</p><p>With <b>Word2Vec</b>, synonyms appear in similar contexts and therefore get close vectors; averaging the word vectors gives two similar sentence vectors. Word2Vec suits this task better.</p>`,
+w:`This is the limitation listed on the "Limitation of Bag of Words" slide, turned into a scenario. Mention sparsity and the lack of semantics.`},
+
+{id:"t2",ch:"text",m:4,q:`Explain what IDF does in TF-IDF. What weight does a word get if it appears in every document of the collection, and why is that desirable?`,
+h:["IDF = log(N / df) + 1. What is N / df when df = N?"],
+k:["TF: how often a term appears in a document (normalized).","IDF scales down terms present in many documents (stop words like the, a, of).","A word in every document cannot distinguish documents."],
+a:`<p>IDF reduces the weight of terms that appear in many documents. A word present in every document gets the minimum IDF (log 1 + 1 = 1, the lowest value), so it no longer dominates the vector.</p><p>That is desirable because a word everyone uses ("the", "of") does not help tell documents apart; rare, specific words carry the meaning.</p>`,
+w:`No arithmetic needed beyond seeing that N/df = 1. The idea of discrimination power is what earns the marks.`},
+
+{id:"t3",ch:"text",m:6,q:`Text: "<i>Tesla announced record sales. The company said it will open a new factory in Berlin. Nikola Tesla would have been proud.</i>"<ol><li>Perform named entity recognition: list each entity and its type.</li><li>Perform co-reference resolution: which mentions refer to the same entity?</li><li>What makes this text hard for a simple dictionary-based NER system?</li></ol>`,
+h:["NER has two steps: find the span, then classify it.","\"Tesla\" appears twice. Is it the same thing?"],
+k:["NER = identify the exact span + classify (person, organization, location…).","Co-reference = group mentions referring to the same entity.","Ambiguity (same name, different entities) needs context: rules → ML (CRF) → deep learning / LLMs."],
+a:`<ul><li>NER: "Tesla" (1st) → Organization; "Berlin" → Location; "Nikola Tesla" → Person.</li><li>Co-reference: {Tesla (company), The company, it}; {a new factory} alone; {Nikola Tesla} is a different entity.</li><li>A dictionary would label both "Tesla" the same way. Telling the company from the person requires <b>context</b>, which is why NER moved from rules to machine learning and pretrained language models.</li></ul>`,
+w:`Built like the handout's Apple / New York example. Show both steps of NER and the three steps of co-reference.`},
+
+{id:"t4",ch:"text",m:5,q:`You want to extract many (capital, country) pairs from the web, starting from one seed pair (Paris, France). Describe how bootstrapping works, and name one risk of this method.`,
+h:["Use the Mark Twain / Elmira example from the handout.","What happens if one learned pattern is too general?"],
+k:["Bootstrapping: seed pairs → find sentences with them → generalize the context into patterns → use patterns to find new pairs → iterate.","Seeds can come from Wikipedia infoboxes.","Risk: noisy patterns introduce wrong pairs that spread over iterations (semantic drift)."],
+a:`<ol><li>Search for sentences containing "Paris" and "France" ("Paris is the capital of France").</li><li>Generalize the context into patterns: "X is the capital of Y", "Y's capital, X".</li><li>Use the patterns to find new pairs (Tokyo, Japan) and add them to the seeds.</li><li>Repeat with the new pairs to learn more patterns.</li></ol><p>Risk: a too-general pattern ("X, the largest city of Y") brings wrong pairs (Sydney, Australia), and errors snowball over iterations.</p>`,
+w:`Shows you can turn the handout's example into a new relation. Naming a limitation is what separates a full-mark answer.`},
+
+{id:"t5",ch:"text",m:5,echo:"Q7.3",q:`Explain why Transformers replaced RNNs for language modelling. Then explain self-attention using the sentence "The animal didn't cross the street because it was too tired".`,
+h:["RNNs process one word after another. What does that do to speed and memory?","When the model reads \"it\", which earlier word should it focus on?"],
+k:["RNN: hidden state as memory; slow sequential computation; hard to use information from far back.","Attention: how strongly each word relates to every other word; constant path length between positions; parallel.","Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V: queries compare to keys, weights mix values."],
+a:`<p><b>RNNs</b> read words one by one, so training is slow and information from many steps back fades.</p><p><b>Self-attention</b> lets every word look directly at every other word in one step. For each word, the model builds a query, compares it to the keys of all words, turns the scores into weights (softmax), and mixes their values. For "it", the weight on "animal" is high, so the representation of "it" now carries the meaning "the animal". All positions are processed in parallel with a constant path length, which is why Transformers train faster and capture long-range links.</p>`,
+w:`Sample Q7.3 asked for multi-head attention; this is the step before it. Add multi-head in one line if you have time: several heads learn different relations.`},
+
+{id:"t6",ch:"text",m:5,echo:"Q7.3",q:`Explain to a classmate what <b>multi-head attention</b> is and why BERT uses 12 or 16 heads rather than one.`,
+h:["The handout: \"in order to capture different aspects of the input\".","Each head has its own randomly initialized weights."],
+k:["Several attention heads run in parallel, each with its own Q/K/V weights (randomly initialized, learned).","Each head can focus on a different relation (reference, grammar, meaning).","Outputs are concatenated and combined.","BERT-Base: 12 heads; BERT-Large: 16 heads."],
+a:`<p>Multi-head attention runs <b>several self-attention operations in parallel</b>, each with its own learned weights. Because they start from different random weights, each head learns to focus on a different kind of relation: one links "it" to "animal", another links "tired" to "it", another tracks syntax. Their outputs are concatenated and projected. One head would have to squeeze all these relations into a single weighting; many heads capture different aspects at once.</p>`,
+w:`Analogy for the exam: several readers highlight the same sentence, one for grammar, one for who-refers-to-whom, one for meaning; you combine their notes.`},
+
+{id:"t7",ch:"text",m:5,echo:"Q7.2",q:`Compare CBOW and skip-gram in Word2Vec using the sentence "I am eating good pizza now" with a window of 2. Which one would you choose for a corpus full of rare technical terms?`,
+h:["One predicts the middle word from its neighbours; the other does the reverse.","Which model gives a rare word more training examples?"],
+k:["CBOW: context → target ([I, am, good, pizza] → eating). Faster, smooths over frequent words.","Skip-gram: target → each context word (eating → I, am, good, pizza). Better for rare words and fine semantic similarity.","Input words are one-hot; the hidden layer weights become the word vectors."],
+a:`<ul><li><b>CBOW</b> predicts "eating" from [I, am, good, pizza]: one prediction per window, fast, good for frequent words.</li><li><b>Skip-gram</b> predicts each of I, am, good, pizza from "eating": several predictions per word, slower, but each word (even rare) gets several training signals.</li></ul><p>For rare technical terms, choose <b>skip-gram</b>: the handout lists capturing rare words and semantic similarity (intelligent ≈ smart) as its advantages.</p>`,
+w:`Sample Q7.2 asked just for the difference; adding a "which would you choose and why" is a likely variant.`},
+
+{id:"t8",ch:"text",m:5,q:`BERT's masked language model hides 15% of tokens. Of those, 80% are replaced by [MASK], 10% by a random word and 10% are left unchanged. Why not always use [MASK]? And what is the second pre-training task for?`,
+h:["Does the token [MASK] ever appear when BERT is used on real tasks?","Question answering and inference need to relate two sentences."],
+k:["If the model only saw [MASK], it would not learn good representations for real tokens (mismatch with fine-tuning).","Random word: learn to detect words that do not fit. Unchanged: keep representations faithful to real observations.","Next Sentence Prediction: IsNext vs NotNext (50/50), for tasks relating two sentences (QA, NLI)."],
+a:`<p>[MASK] never appears during fine-tuning, so a model trained only on [MASK] would mismatch real input. Replacing with a random word teaches it to spot words that do not fit the context; leaving the word unchanged keeps it anchored to real observations. So the model must build a good representation for <b>every</b> token.</p><p><b>Next Sentence Prediction</b> trains BERT to tell whether sentence B really follows sentence A, which helps tasks that depend on the relation between two texts: question answering and natural language inference.</p>`,
+w:`Detail-level question on BERT. Both tasks are unsupervised: labels come from the text itself.`},
+
+{id:"t9",ch:"text",m:6,echo:"Q7.1",q:`For each task, say whether you would use a fine-tuned BERT, a GPT-style generative model, or a simpler method (TF-IDF / Word2Vec), and justify:<ol type="A"><li>Classifying product reviews as positive or negative.</li><li>Drafting replies to customer emails.</li><li>Finding exact product codes like "ISA5810" in a catalogue.</li><li>Deciding whether two user questions mean the same thing.</li></ol>`,
+h:["BERT = encoder only, bidirectional. GPT = decoder only, generates left to right.","Does a product code need semantic understanding?"],
+k:["BERT: understanding tasks (classification, similarity, QA) after fine-tuning; [CLS] token for classification.","GPT: autoregressive generation; few-shot learning.","Keyword methods (TF-IDF, BM25) are best for exact matches and are cheap.","No single model wins every task: choose per task (sample Q7.1)."],
+a:`<ul><li>A: <b>Fine-tuned BERT</b>: a classification task that benefits from bidirectional context (negations like "not bad").</li><li>B: <b>GPT-style model</b>: generation requires predicting the next word, which is what a decoder does.</li><li>C: <b>TF-IDF / BM25 keyword search</b>: exact codes have no meaning to learn; embeddings may even blur them. Cheap and precise.</li><li>D: <b>BERT</b> on the sentence pair (like Quora Question Pairs in GLUE).</li></ul>`,
+w:`The sample's Q7.1 point was "neither Jeff nor Bob is fully right". The same logic: justify each tool by the task's needs and cost.`},
+
+{id:"t10",ch:"text",m:6,n:1,q:`GPT-3 (175B parameters) often produced fluent but unhelpful or toxic answers. InstructGPT, with only 1.3B parameters, was preferred by humans. Explain the problem and the three stages of the solution.`,
+h:["Predicting the next token is not the same goal as following the user's intent.","Stage 2 trains a model that scores answers; stage 3 optimizes against it."],
+k:["Alignment problem: objective mismatch (next-token prediction ≠ following intent) → hallucinations, toxicity, irrelevance.","RLHF: (1) supervised fine-tuning on human demonstrations; (2) reward model trained on human rankings; (3) PPO reinforcement learning to maximize reward.","Finding: alignment > scale."],
+a:`<p>GPT-3 was trained only to predict the next token on internet text, which is not the same as being helpful, honest and harmless: the <b>alignment problem</b>.</p><ol><li><b>Supervised fine-tuning</b>: humans write good answers to prompts; the model is fine-tuned on them.</li><li><b>Reward model</b>: humans rank several model answers; a scorer learns to predict their preferences.</li><li><b>PPO (reinforcement learning)</b>: the model is optimized to produce answers the reward model scores highly.</li></ol><p>Result: a 1.3B aligned model beat the 175B base model, showing that alignment can matter more than scale. RLHF became the standard for modern LLMs.</p>`,
+w:`New in 2026 and not in the 2019 exam: a strong candidate for a new question.`},
+
+{id:"t11",ch:"text",m:6,n:1,q:`The university chatbot invents rules when students ask about the 2026 exam regulations. Explain why language models hallucinate, then design a fix using RAG. Why would hybrid retrieval help when a student asks "What happens if I miss the ISA5810 final?"`,
+h:["What do benchmarks reward: guessing or saying \"I don't know\"?","RAG has three steps: retrieve, augment, generate.","The question contains both an exact course code and a meaning to match."],
+k:["Hallucination: evaluations give no credit for \"I don't know\", so models learn to guess; knowledge can be outdated.","RAG: retrieve relevant chunks → add them to the prompt → generate a grounded answer.","Hybrid retrieval: sparse BM25 (exact keywords) + dense embeddings (meaning), fused and reranked."],
+a:`<p>Models hallucinate because training and benchmarks reward a confident answer over "I don't know", and their knowledge stops at training time, so they do not know the 2026 rules.</p><p><b>RAG fix</b>: index the official regulation documents; for each question, <b>retrieve</b> the most relevant passages, <b>augment</b> the prompt with them, and <b>generate</b> an answer grounded in (and citing) those passages.</p><p><b>Hybrid retrieval</b>: BM25 matches the exact code "ISA5810" that embeddings might blur, while dense embeddings match "miss the final" to a passage saying "absence from the examination". Fusing and reranking both gives the best passages.</p>`,
+w:`New in 2026 (hallucination, RAG, hybrid retrieval). The three-part structure (cause, fix, why hybrid) is a likely exam format.`},
+
+{id:"t12",ch:"text",m:5,n:1,q:`You must find the main topics in 200,000 short tweets about a product launch. Compare LDA with BERTopic. Also explain why simply using single words as topics fails.`,
+h:["What does LDA ignore about word order and context?","Look at the three problems listed under \"terms as topics\"."],
+k:["Terms as topics: not generic, incomplete coverage of vocabulary, word-sense ambiguity (apple watch vs apple recipe).","LDA: documents = mixtures of topics, topics = word distributions; bag of words, struggles with very short texts.","BERTopic: Sentence-BERT embeddings → dimensionality reduction → density clustering → class-based TF-IDF to label topics; keeps context."],
+a:`<p>Single words fail as topics: they cannot express complex topics, miss synonyms, and are ambiguous ("apple" the fruit or the company).</p><p><b>LDA</b> models each tweet as a mixture of topics and each topic as a word distribution, but it is bag of words, so it ignores context, and very short tweets give it few words to work with.</p><p><b>BERTopic</b> embeds each tweet with a pretrained Transformer (context preserved), reduces dimensions, clusters by density, then labels each cluster with class-based TF-IDF. For short, informal texts it usually gives more coherent topics.</p>`,
+w:`New in 2026. Notice BERTopic reuses three course chapters: embeddings (text), dimensionality reduction (data) and density clustering (clustering).`},
+
+{id:"t13",ch:"text",m:5,n:1,q:`An analyst asks: "Which suppliers of the companies that our CEO's former employer acquired had safety incidents?" over thousands of reports. Why might a long-context LLM struggle, and how does GraphRAG help?`,
+h:["How many hops does the question require?","What is \"lost in the middle\"?"],
+k:["Long-context LLMs: costly, slow, may overlook information in the middle of long inputs.","GraphRAG: extract entities and relations into a knowledge graph; supports global understanding and multi-hop reasoning.","Key idea: from reading more text to connecting information."],
+a:`<p>The question needs several hops (CEO → former employer → acquisitions → suppliers → incidents) spread across many documents. A long-context LLM would have to read everything at once: expensive, slow, and prone to <b>lost-in-the-middle</b> errors.</p><p><b>GraphRAG</b> first extracts entities and relations into a <b>knowledge graph</b>. The answer becomes a path through the graph, which can be followed hop by hop, then the relevant passages are given to the LLM.</p>`,
+w:`New in 2026. A multi-hop example makes the answer concrete.`},
+
+{id:"t14",ch:"text",m:5,n:1,q:`A bank models transactions as a graph (accounts = nodes, transfers = edges) to detect fraud. New accounts appear every day. Compare GraphSAGE and GAT for this task.`,
+h:["Which model is designed to generalize to nodes never seen in training?","Are all neighbours of an account equally informative?"],
+k:["GNNs learn from entities and their relationships; GCN aggregates neighbour features.","GraphSAGE: samples neighbours and learns aggregators (mean, pool, LSTM); generalizes to unseen nodes.","GAT: attention weights per neighbour, so important neighbours count more; multi-head attention."],
+a:`<p><b>GraphSAGE</b> learns how to aggregate a node's sampled neighbours rather than a fixed vector per node, so it can embed <b>new accounts</b> it never saw in training. Very useful here.</p><p><b>GAT</b> learns an <b>attention weight per neighbour</b>, so a transfer to a known mule account can weigh more than routine transfers to a supermarket. That suits fraud, where a few links matter.</p><p>Both could be combined: inductive neighbourhood sampling with attention-based aggregation.</p>`,
+w:`New in 2026. The words "unseen node" and "importance of neighbours" are the two facts the examiner looks for.`},
+
+{id:"t15",ch:"text",m:4,q:`Explain how TextRank finds keywords, and give one strength and one weakness.`,
+h:["Words are nodes; what decides edges?","A node is important if important nodes point to it."],
+k:["Build a graph of terms (or phrases, sentences), edges by co-occurrence within a window (slop).","Score: WS(V) = (1−d) + d × weighted scores from neighbours, d = 0.85, iterated.","Pros: uses structure, mutual influence. Cons: common words get high scores."],
+a:`<p>TextRank builds a graph where words (or phrases, sentences) are nodes connected when they appear near each other. Each node's score is computed from the scores of nodes pointing to it (like PageRank, damping factor 0.85), iterated until stable; top-scoring nodes are the keywords.</p><p>Strength: it uses structure and mutual influence without training data. Weakness: frequent common words get high scores unless filtered.</p>`,
+w:`No need to compute the formula; explain the recursive idea.`},
+
+{id:"t16",ch:"text",m:3,q:`Why must Chinese text like "這地面積還真不小" go through word segmentation before building a bag of words, and what goes wrong if you skip it?`,
+h:["Where are the spaces?","The same characters can be split into different words."],
+k:["Some languages have no explicit word boundaries.","Segmentation tools: Jieba, CKIP, or statistics.","Wrong segmentation changes words and meaning."],
+a:`<p>Chinese has no spaces between words, so the system does not know what the "terms" are. Without segmentation you either treat each character as a word (losing meaning) or split wrongly ("地面" ground vs "面積" area), which corrupts the term vector. Tools like Jieba or CKIP segment first.</p>`,
+w:`Short NLP-pipeline question.`},
+
+/* ---------- CLUSTERING ---------- */
+{id:"k1",ch:"clu",m:7,echo:"Q4.1",fig:"unequal",q:`K-means with k = 2 is applied to the dataset shown (one large cluster and one small, close cluster). Describe what K-means will probably produce and why. Then list the other limitations of K-means and a remedy for each.`,
+h:["K-means puts the boundary halfway between the two centroids. Where would it cut the big cluster?","Look at the handout's \"Limitations of K-means\": sizes, densities, shapes. Add what you know about initialization and outliers."],
+k:["K-means minimizes SSE with centroids: biased toward equal-sized, globular clusters.","Limitations: different sizes, different densities, non-globular shapes, k fixed in advance, sensitive to initialization, sensitive to outliers.","Remedies: more clusters then merge, DBSCAN/SNN for shapes and densities, K-medoids for outliers, multiple runs or bisecting K-means for initialization, elbow/silhouette for k."],
+a:`<p>K-means will likely <b>split the large cluster</b> and give part of it to the small one, because minimizing squared error pulls boundaries toward the middle between centroids, which favours clusters of similar size.</p><ul><li><b>Different sizes</b> (this case) and <b>different densities</b>: use more clusters then merge, or DBSCAN/SNN.</li><li><b>Non-globular shapes</b> (moons, rings): DBSCAN or hierarchical MIN.</li><li><b>Sensitive to initial centroids</b>: multiple runs, smarter seeding, bisecting K-means.</li><li><b>Must choose k</b>: elbow on SSE, silhouette.</li><li><b>Sensitive to outliers</b> (mean pulled): K-medoids.</li></ul>`,
+w:`Sample Q4.1 said "illustrate with examples": draw small sketches of each failure. This figure is one of them.`},
+
+{id:"k2",ch:"clu",m:6,echo:"Q3.1",fig:"moons",q:`Which clustering technique would you apply to this dataset (two interleaving half-moons with some scattered points)? Justify, and explain why K-means fails here. How would you set the parameters?`,
+h:["Are these clusters round? Are there noise points?","DBSCAN has two parameters; one plot helps choose them."],
+k:["DBSCAN: core points (≥ MinPts within Eps), border points, noise; finds arbitrary shapes and handles noise.","K-means assumes globular clusters around a centroid.","Choose Eps with the sorted k-th nearest neighbour distance plot (the knee)."],
+a:`<p><b>DBSCAN</b>. The clusters are non-convex and of similar density, and there are noise points. DBSCAN grows clusters from dense core points along each moon and labels isolated points as noise.</p><p>K-means would cut both moons with a straight boundary, mixing their ends, because it assumes compact clusters around centroids.</p><p>Parameters: pick MinPts (e.g., about 4), then plot each point's distance to its 4th nearest neighbour, sorted; Eps is set at the knee, where noise points' distances jump up.</p>`,
+w:`Same as the half-moon plot in sample Q3.1. Always pair the choice with the property of the data (shape, noise, density).`},
+
+{id:"k3",ch:"clu",m:6,echo:"Q3.1",fig:"density",q:`This dataset has one dense cluster, one much sparser cluster, and background noise. Why does DBSCAN struggle here, and which method from the course handles it better? Explain how.`,
+h:["DBSCAN uses one global Eps. What Eps fits both clusters?","Think about shared nearest neighbours."],
+k:["DBSCAN: one radius Eps for the whole dataset → fails with clusters of widely varying density.","SNN: similarity = number of shared neighbours in k-NN lists; density measured in that space; then DBSCAN steps.","SNN adapts to local density and works in high dimensions."],
+a:`<p>DBSCAN uses <b>one global Eps</b>. A small Eps finds the dense cluster but labels the sparse cluster as noise; a large Eps keeps the sparse cluster but merges noise into everything.</p><p><b>SNN clustering</b> handles it: two points are similar if they share many of their k nearest neighbours. This similarity is relative to local density, so points in the sparse cluster still share neighbours with each other. SNN then computes density and core points in that space and runs the DBSCAN steps.</p>`,
+w:`This is the main reason SNN is in the course. A plot with mixed densities in the exam almost always points to SNN.`},
+
+{id:"k4",ch:"clu",m:7,echo:"Q3.2",fig:"rings",q:`Hierarchical clustering on two concentric rings (no noise). Which inter-cluster similarity would you recommend: MIN, MAX, Group Average or Ward's? Why are the others unsuitable?`,
+h:["Which linkage follows chains of close points?","Three of the four are biased toward globular clusters."],
+k:["MIN (single link): closest pair; handles non-elliptical shapes; sensitive to noise.","MAX (complete link): farthest pair; breaks large clusters; biased to globular.","Group average and Ward's: compromise / squared error; also biased to globular."],
+a:`<p><b>MIN (single link)</b>. Each ring is a chain of close points, and the gap between rings is larger than the gap between neighbours on a ring, so merging by the closest pair follows each ring and keeps them apart.</p><p>MAX, Group Average and Ward's favour compact, globular clusters: they would cut the outer ring into pieces or merge parts of both rings. MIN's weakness (noise) does not matter here because there is no noise.</p>`,
+w:`The opposite case of sample Q3.2, where noise made MIN a bad choice. Practising both teaches you the rule: shape + noise decide the linkage.`},
+
+{id:"k5",ch:"clu",m:5,echo:"Q3.2",fig:"bridge",q:`Two compact clusters are linked by a thin line of points, with scattered noise. Which linkage should you avoid, and which would you recommend? Explain.`,
+h:["What happens when single link meets a bridge of points?"],
+k:["MIN suffers from chaining through noise or bridges.","MAX / Group average / Ward's are less sensitive to noise and suit globular clusters."],
+a:`<p>Avoid <b>MIN</b>: it merges clusters through the chain of close bridge points (chaining effect), producing one big cluster.</p><p>Recommend <b>Ward's</b> (or Group Average / MAX): they look at the whole cluster rather than one pair of points, are less sensitive to noise, and suit these two compact, globular clusters.</p>`,
+w:`Close to sample Q3.2. Give the recommended choice and the rejected one with the reason.`},
+
+{id:"k6",ch:"clu",m:5,q:`You cluster employees by salary and years of experience. The CEO earns 40 times the median salary. Compare K-means and K-medoids here. If you had 2 million employees, what would you use instead of PAM?`,
+h:["What does one extreme value do to a mean?","PAM tries swaps between medoids and non-medoids. How does that scale?"],
+k:["K-means centroid = mean, pulled by outliers.","K-medoids: centre = most central actual object; robust to outliers.","PAM works on small data but does not scale; CLARA = PAM on several samples, keep the best; CLARANS = randomized search."],
+a:`<p>In <b>K-means</b>, the CEO pulls the centroid of the cluster toward very high salaries, distorting it. <b>K-medoids</b> uses an actual central employee as the centre, so one outlier barely moves it.</p><p>PAM is too slow for 2 million objects. Use <b>CLARA</b>, which runs PAM on several samples and keeps the best result (quality depends on how representative the samples are), or CLARANS (randomized search).</p>`,
+w:`Covers the K-medoids part of the course, which the 2019 exam skipped.`},
+
+{id:"k7",ch:"clu",m:5,q:`How would you choose the number of clusters k for K-means? Explain why you cannot simply pick the k with the lowest SSE.`,
+h:["What is the SSE when every point is its own cluster?"],
+k:["SSE always decreases as k increases (0 when k = n).","Elbow method: look for the k where SSE stops dropping sharply.","Silhouette coefficient: s = 1 − a/b, close to 1 is good; compare average silhouette across k."],
+a:`<p>SSE always decreases as k grows and reaches 0 when every point is its own cluster, so the lowest SSE means no clustering at all.</p><p>Plot SSE against k and pick the <b>elbow</b>, where adding clusters stops reducing SSE much. Check with the <b>average silhouette</b> (cohesion vs separation), choosing the k with the highest value, and with domain sense.</p>`,
+w:`Links K-means to cluster validity, a section the 2019 exam did not test directly.`},
+
+{id:"k8",ch:"clu",m:8,echo:"Q5.1",q:`Clustering or classification? Explain each choice.<ol type="A"><li>Grouping users of a brand-new app into marketing personas.</li><li>Predicting which customers will cancel next month, using three years of history with a "cancelled" column.</li><li>Detecting unusual network traffic when no attack has ever been labelled.</li><li>Routing support tickets to one of 5 departments, using 10,000 past tickets already routed.</li></ol>`,
+h:["For each: do labels exist, and are the categories known in advance?"],
+k:["Classification: predefined classes and labelled training data.","Clustering: discover groups without labels; also used for outlier detection.","The key phrase: \"do we have labels?\""],
+a:`<ul><li>A: <b>Clustering</b>. Personas are not defined yet; we want to discover natural groups.</li><li>B: <b>Classification</b>. The label (cancelled yes/no) exists in historical data; we learn to predict it.</li><li>C: <b>Clustering / outlier detection</b>. No labelled attacks; flag traffic far from all normal clusters or in low-density regions.</li><li>D: <b>Classification</b>. The 5 classes are known and 10,000 labelled examples exist.</li></ul>`,
+w:`Same structure as sample Q5.1. One sentence about labels per case earns most of the marks.`},
+
+{id:"k9",ch:"clu",m:6,echo:"Q5.2",q:`Your manager asks: "What is the accuracy of your customer clustering?" Explain why this question is hard to answer, and how you would evaluate the clustering anyway.`,
+h:["Accuracy compares predictions to true labels. Do you have them?","There are three types of cluster validity indices."],
+k:["No ground truth: \"clusters are in the eye of the beholder\".","External index (vs known labels, e.g., entropy), internal (data only: SSE, silhouette, cohesion/separation), relative (compare two clusterings).","Also: check clustering tendency, avoid finding patterns in noise, validate with domain experts."],
+a:`<p>Accuracy needs true labels, which clustering does not have. There is no single correct grouping.</p><ul><li><b>Internal indices</b>: cohesion (SSE), separation, silhouette.</li><li><b>External index</b> if a small labelled subset exists (e.g., known VIP customers): entropy or purity of clusters.</li><li><b>Relative</b>: compare several algorithms or values of k.</li><li>Check there is real structure (clustering tendency), and ask domain experts whether clusters are meaningful and actionable.</li></ul>`,
+w:`Variant of sample Q5.2. Quote the handout: validation is "the most difficult and frustrating part of cluster analysis".`},
+
+{id:"k10",ch:"clu",m:5,q:`Compare statistical and distance-based outlier detection. Why can Grubbs' test fail on customer data with 20 attributes, and why can a k-nearest-neighbour approach fail when the data has regions of very different density?`,
+h:["How many attributes does Grubbs' test look at?","A kNN approach uses one global threshold."],
+k:["Statistical: assume a distribution (e.g., normal); Grubbs' test removes one outlier at a time; mostly single attribute; distribution often unknown.","Distance-based: nearest-neighbour, density-based, clustering-based; O(m²); parameter-sensitive; global thresholds fail with varying density."],
+a:`<p><b>Grubbs' test</b> assumes univariate, normally distributed data and finds one outlier at a time. With 20 attributes and an unknown distribution, its assumptions break.</p><p>A <b>kNN</b> approach flags points far from their neighbours using one global threshold. In a sparse region, normal points are far apart and get flagged, while an outlier near a dense region may be missed. Density-based or clustering-based approaches adapt better, though they depend on parameters and cluster quality.</p>`,
+w:`Covers the outlier section, which is part of the clustering chapter.`},
+
+{id:"k11",ch:"clu",m:4,q:`Give two reasons to choose hierarchical clustering instead of K-means, with an example where it is the natural choice.`,
+h:["Do you need to fix k in advance?","Biology classifies species into nested groups."],
+k:["No need to set k: cut the dendrogram at the desired level.","Nested clusters can match real taxonomies (animal kingdom, phylogeny).","Cost: proximity matrix, merges cannot be undone."],
+a:`<ul><li>No need to choose k in advance: the dendrogram shows every level and you cut where it makes sense.</li><li>It produces <b>nested</b> clusters that can match real taxonomies.</li></ul><p>Example: grouping DNA sequences of species into families (sample Q5.1 C), where the hierarchy itself is the result.</p>`,
+w:`Short and direct. Mention a cost (memory for the proximity matrix, merges are final) for full marks.`},
+
+/* ---------- ASSOCIATION RULES ---------- */
+{id:"a1",ch:"asr",m:10,echo:"Q6",q:`Build the FP-tree for these baskets with min_support = 2. (Counting only, no calculation.)<br><br>T1 {milk, bread, eggs}<br>T2 {bread, butter}<br>T3 {milk, bread, butter}<br>T4 {milk, eggs}<br>T5 {bread, eggs, jam}`,
+h:["Step 1: count each item and drop those below 2.","Step 2: sort the remaining items by decreasing count (state your tie rule) and rewrite each basket in that order.","Step 3: insert each basket as a path from the root, adding 1 to nodes on shared prefixes."],
+k:["One scan to count, one scan to build: that is why FP-growth needs only two database scans.","Frequent items sorted by descending frequency maximize shared prefixes (compression).","A header table links all nodes of the same item; node counts per item must add up to its total."],
+a:`<p>Counts: bread 4, eggs 3, milk 3, butter 2, jam 1 (dropped). Order: bread, eggs, milk, butter (tie between eggs and milk broken alphabetically).</p><p>Ordered baskets: T1 bread, eggs, milk · T2 bread, butter · T3 bread, milk, butter · T4 eggs, milk · T5 bread, eggs.</p><pre>null
+├─ bread:4
+│  ├─ eggs:2
+│  │  └─ milk:1
+│  ├─ butter:1
+│  └─ milk:1 ─ butter:1
+└─ eggs:1 ─ milk:1</pre><p>Check: eggs 2 + 1 = 3, milk 1 + 1 + 1 = 3, butter 1 + 1 = 2.</p>`,
+w:`Same procedure as sample Q6. The common mistakes: forgetting to drop infrequent items, not sorting, or creating a new branch when a prefix could be shared.`},
+
+{id:"a2",ch:"asr",m:5,q:`State the Apriori principle. Use it to explain why, if {caviar} is infrequent, Apriori never counts {caviar, champagne, blinis}. Why does this matter?`,
+h:["Can a superset be more frequent than one of its subsets?"],
+k:["If an itemset is frequent, all its subsets are frequent.","Equivalently: any superset of an infrequent itemset is infrequent (anti-monotone support).","Pruning avoids counting candidates in the 2ᵈ lattice."],
+a:`<p>Apriori principle: <b>every subset of a frequent itemset is frequent</b>; support is anti-monotone (a superset can never have higher support than its subsets).</p><p>{caviar, champagne, blinis} contains {caviar}, so its support is at most that of {caviar}, already below minsup. Apriori prunes it without scanning the database. This matters because there are 2ᵈ possible itemsets; pruning removes whole branches of candidates.</p>`,
+w:`Core concept. Use the words "anti-monotone" and "prune".`},
+
+{id:"a3",ch:"asr",m:5,q:`Why is FP-growth usually faster than Apriori? In which kind of data does the FP-tree compress poorly?`,
+h:["How many times does Apriori scan the database for itemsets of length 10?","Compression comes from shared prefixes."],
+k:["Apriori: candidate generation and test, one scan per level; too many candidates for long patterns.","FP-growth: no candidate generation; two scans; compressed FP-tree in memory; divide-and-conquer on conditional FP-trees.","Little overlap between transactions → few shared prefixes → large tree."],
+a:`<p>Apriori generates and tests candidates level by level, scanning the database once per level; long patterns create huge numbers of candidates. FP-growth scans twice to build a <b>compressed FP-tree</b>, then mines it by divide-and-conquer (conditional FP-trees) <b>without generating candidates</b>.</p><p>The tree compresses poorly when transactions share few items (sparse, very diverse baskets): few common prefixes, so the tree is almost as big as the database.</p>`,
+w:`Comparison question; the sample exam only asked for the construction.`},
+
+{id:"a4",ch:"asr",m:5,q:`A supermarket finds the rule {bread} → {milk} with 80% confidence. However, 85% of all customers buy milk. Is this rule interesting? Explain using a measure from the course.`,
+h:["Compare P(milk given bread) with P(milk).","Lift = confidence / P(milk)."],
+k:["Confidence ignores how common the consequent already is (Tea → Coffee example).","Lift = P(Y given X) / P(Y): 1 independent, > 1 positive, < 1 negative.","High confidence does not imply a useful rule."],
+a:`<p>No. Bread buyers buy milk 80% of the time, but customers in general buy milk 85% of the time. Buying bread slightly <b>lowers</b> the chance of buying milk. The <b>lift</b> = 0.80 / 0.85 is below 1, so bread and milk are negatively associated, despite high confidence.</p>`,
+w:`The handout's Tea → Coffee example in a new setting. Comparing two given percentages is not a calculation; stating "below 1" is enough.`},
+
+{id:"a5",ch:"asr",m:4,q:`Define maximal frequent itemsets and closed frequent itemsets. Which one lets you recover the support of every frequent itemset, and why do we need such compact representations?`,
+h:["Maximal: look at frequent supersets. Closed: look at supersets with the same support."],
+k:["Maximal: no immediate superset is frequent.","Closed: no immediate superset has the same support; keeps support information.","Maximal ⊂ closed ⊂ frequent. Needed because frequent itemsets explode (every subset of a long frequent itemset is frequent)."],
+a:`<ul><li><b>Maximal</b>: frequent, and none of its immediate supersets is frequent.</li><li><b>Closed</b>: none of its immediate supersets has the same support.</li></ul><p><b>Closed</b> itemsets keep the support information (the support of any frequent itemset equals that of its smallest closed superset); maximal itemsets only tell which sets are frequent. Compact forms are needed because a frequent itemset of 10 items already has over 1,000 frequent subsets.</p>`,
+w:`Definitions plus the "why" (explosion of itemsets) earn full marks.`},
+
+{id:"a6",ch:"asr",m:5,q:`A supermarket sells bottled water (bought by 60% of customers) and caviar (0.2%). Explain the dilemma in setting minsup, and how cross-support or h-confidence helps.`,
+h:["With high minsup, what happens to caviar? With low minsup, what kinds of itemsets appear?"],
+k:["minsup too high: miss rare but interesting items ({caviar, vodka}). Too low: computation and number of itemsets explode.","Cross-support patterns: very frequent item + very rare item, spurious.","Cross-support ratio = min support / max support of items; h-confidence = minimum confidence of rules from the itemset; filters such patterns."],
+a:`<p>High minsup removes every caviar pattern, even interesting ones like {caviar, vodka}. Low minsup keeps them but explodes computation and produces <b>cross-support</b> patterns like {water, caviar}, which appear only because water is everywhere.</p><p>The <b>cross-support ratio</b> (smallest item support / largest item support) and <b>h-confidence</b> (minimum confidence of any rule from the itemset) are low for such mixed pairs, so they filter them while keeping rare items that genuinely go together.</p>`,
+w:`Covers the end of the association-rules handout, not tested in 2019.`},
+
+{id:"a7",ch:"asr",m:4,q:`Overall, customers who buy a sports drink buy fewer snacks. When the data is split by store (gym store vs city store), the relationship reverses in both stores. What is this phenomenon and what lesson does it teach?`,
+h:["A hidden variable is at work."],
+k:["Simpson's paradox: a confounding variable makes a relationship vanish or change direction.","Proper grouping or stratification prevents misleading patterns."],
+a:`<p>This is <b>Simpson's paradox</b>: the store type is a hidden (confounding) variable. Gym stores sell many sports drinks and few snacks, which creates a misleading overall pattern. Always check relevant groupings before trusting a rule.</p>`,
+w:`Short concept question.`},
+
+{id:"a8",ch:"asr",m:4,q:`Explain the difference between uniform and reduced minimum support in multilevel association rules, using the hierarchy milk → 2% milk / low-fat milk.`,
+h:["Lower-level items are rarer. What happens with one threshold for all levels?"],
+k:["Uniform support: same minsup at all levels; too high misses low-level rules, too low floods high-level rules.","Reduced support: lower minsup at lower levels.","Strategies: level-by-level independent, level-cross filtering by single item / k-itemset, controlled filtering with a passage threshold."],
+a:`<p><b>Uniform</b>: one minsup for "milk" and "2% milk". Since specific items are rarer, a threshold high enough for "milk" misses "2% milk → wheat bread", while a low one floods the results with high-level rules.</p><p><b>Reduced</b>: a lower minsup at lower levels (e.g., 5% for milk, 3% for 2% milk), so detailed rules can still be found. Filtering strategies decide whether a child is examined only if its parent is frequent.</p>`,
+w:`Optional section in the handout, so a lighter question.`},
+
+{id:"a9",ch:"asr",m:3,q:`A store finds {diapers} → {beer} with high support and confidence. A manager concludes that buying diapers makes people want beer. What is wrong with this conclusion?`,
+h:["Is the rule about cause or about appearing together?"],
+k:["Association rules show co-occurrence, not causality.","A hidden factor (e.g., young fathers shopping in the evening) may explain both."],
+a:`<p>Association rules measure <b>co-occurrence</b>, not <b>causality</b>. Both items may be driven by a third factor (who shops, and when). The rule can guide shelf placement or promotions, but causation needs an experiment.</p>`,
+w:`The handout has a whole slide on causality vs co-occurrence.`},
+
+/* ---------- MIXED ---------- */
+{id:"m1",ch:"mix",m:8,q:`An online store wants to: (1) define customer segments, (2) predict which customers will stop buying, (3) suggest product bundles, (4) understand what reviews complain about. For each, name the data mining technique, one algorithm, and how you would evaluate the result.`,
+h:["Ask for each goal: are there labels? Is it about transactions? Is it text?"],
+k:["Segments: clustering (K-means / hierarchical), internal indices + business sense.","Churn: classification (Random Forest), test-set recall/precision.","Bundles: association rules (FP-growth), support, confidence, lift.","Complaints: text mining (topic modelling, e.g., BERTopic / LDA), topic coherence + manual reading."],
+a:`<ul><li>(1) <b>Clustering</b>, e.g., K-means on standardized spend and frequency; evaluate with silhouette / SSE elbow and whether segments are actionable.</li><li>(2) <b>Classification</b>, e.g., Random Forest on labelled past churners; evaluate on a test set with <b>recall</b> (catch leavers) and precision.</li><li>(3) <b>Association rules</b> with FP-growth; evaluate with support, confidence and <b>lift</b> &gt; 1.</li><li>(4) <b>Text mining</b>: pre-process, then topic mining (BERTopic or LDA), maybe sentiment classification; evaluate by reading top examples per topic.</li></ul>`,
+w:`An integration question across all chapters: a good final-exam closer.`},
+
+{id:"m2",ch:"mix",m:5,q:`Walk through the KDD process for a project predicting student dropout from university records. Where does each course chapter fit, and why does the process loop back?`,
+h:["Pre-processing → data mining → evaluation, with reflection after failures."],
+k:["Pre-processing: domain understanding, selection, cleaning, reduction, transformation.","Data mining: choose the function (classification here) and search for patterns.","Evaluation: interpret, visualize, remove redundant patterns; failures send you back."],
+a:`<ol><li><b>Pre-processing</b>: understand the domain; select grades, attendance, finances; clean missing and duplicate records; transform (discretize, normalize); reduce dimensions.</li><li><b>Data mining</b>: classification (decision tree, Random Forest); clustering could explore student profiles first.</li><li><b>Evaluation</b>: test-set recall (we must not miss at-risk students), interpretability for advisors, visualizations.</li></ol><p>It loops back because evaluation often reveals bad features, leaks or data problems, so you return to earlier steps.</p>`,
+w:`From Session 1. Shows the big picture that ties chapters together.`}
+];
+
+/* ---------- figures ---------- */
+const FIG={};
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const gauss=r=>{const u=Math.max(r(),1e-9),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const dots=(pts,extra="")=>pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="currentColor" opacity=".72"/>`).join("")+extra;
+const svg=(inner,h=260)=>`<svg viewBox="0 0 440 ${h}" role="img" style="color:var(--ink)">${inner}</svg>`;
+FIG.moons=()=>{const r=rng(7),p=[];for(let i=0;i<110;i++){const t=Math.PI*r();p.push([140+90*Math.cos(t)+gauss(r)*6,150-90*Math.sin(t)+gauss(r)*6]);p.push([230-90*Math.cos(t)+gauss(r)*6,110+90*Math.sin(t)+gauss(r)*6])}for(let i=0;i<16;i++)p.push([30+r()*380,20+r()*220]);return svg(dots(p),270)};
+FIG.unequal=()=>{const r=rng(11),p=[];for(let i=0;i<170;i++)p.push([170+gauss(r)*42,130+gauss(r)*42]);for(let i=0;i<22;i++)p.push([320+gauss(r)*10,130+gauss(r)*10]);return svg(dots(p))};
+FIG.density=()=>{const r=rng(5),p=[];for(let i=0;i<120;i++)p.push([120+gauss(r)*14,120+gauss(r)*14]);for(let i=0;i<60;i++)p.push([300+gauss(r)*48,140+gauss(r)*45]);for(let i=0;i<25;i++)p.push([20+r()*400,15+r()*230]);return svg(dots(p))};
+FIG.rings=()=>{const r=rng(3),p=[];for(let i=0;i<70;i++){const t=2*Math.PI*i/70;p.push([220+45*Math.cos(t)+gauss(r)*2.5,130+45*Math.sin(t)+gauss(r)*2.5])}for(let i=0;i<150;i++){const t=2*Math.PI*i/150;p.push([220+105*Math.cos(t)+gauss(r)*2.5,130+105*Math.sin(t)+gauss(r)*2.5])}return svg(dots(p))};
+FIG.bridge=()=>{const r=rng(9),p=[];for(let i=0;i<80;i++)p.push([100+gauss(r)*22,130+gauss(r)*22]);for(let i=0;i<80;i++)p.push([340+gauss(r)*22,130+gauss(r)*22]);for(let i=0;i<22;i++)p.push([130+i*8.5,130+gauss(r)*2]);for(let i=0;i<14;i++)p.push([20+r()*400,15+r()*230]);return svg(dots(p))};
+FIG.roc=()=>{const x0=50,y0=225,S=180,pt=(f,t)=>`${(x0+f*S).toFixed(1)},${(y0-t*S).toFixed(1)}`;let a="",b="";for(let i=0;i<=40;i++){const f=i/40;a+=pt(f,Math.pow(f,.22))+" ";b+=pt(f,Math.pow(f,.55))+" "}
+return svg(`<line x1="${x0}" y1="${y0}" x2="${x0+S}" y2="${y0}" stroke="currentColor"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0-S}" stroke="currentColor"/><line x1="${x0}" y1="${y0}" x2="${x0+S}" y2="${y0-S}" stroke="currentColor" stroke-dasharray="4 4" opacity=".6"/><polyline points="${a}" fill="none" stroke="var(--red)" stroke-width="3"/><polyline points="${b}" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="${x0+38}" y="${y0-S+22}" style="fill:var(--red);font-weight:600">A</text><text x="${x0+70}" y="${y0-S+62}" font-weight="600">B</text><text x="${x0+S-50}" y="${y0-S+60}" opacity=".7">random</text><text x="${x0+S/2-55}" y="${y0+26}">False positive rate</text><text x="${x0-34}" y="${y0-S-10}">True positive rate</text><text x="${x0-12}" y="${y0+14}">0</text><text x="${x0+S-4}" y="${y0+14}">1</text><text x="${x0-14}" y="${y0-S+4}">1</text><text x="290" y="90">Each point =</text><text x="290" y="108">one threshold</text>`,250)};
+FIG.box=()=>{const items=[["Battery",7,8.2,9,6,10],["Camera",5.5,7.5,9,4,10],["Price",3,5.5,8.5,1,10],["Colour",2,3,4,1,6]],x0=60,y0=215,sc=19,col=88;let g=`<line x1="${x0-10}" y1="${y0}" x2="420" y2="${y0}" stroke="currentColor" opacity=".5"/>`;for(let v=0;v<=10;v+=2)g+=`<text x="${x0-34}" y="${y0-v*sc+4}">${v}</text><line x1="${x0-10}" y1="${y0-v*sc}" x2="420" y2="${y0-v*sc}" stroke="currentColor" opacity=".12"/>`;items.forEach((it,i)=>{const cx=x0+40+i*col,[n,q1,md,q3,lo,hi]=it;g+=`<line x1="${cx}" y1="${y0-hi*sc}" x2="${cx}" y2="${y0-lo*sc}" stroke="currentColor"/><rect x="${cx-22}" y="${y0-q3*sc}" width="44" height="${(q3-q1)*sc}" fill="var(--red)" opacity=".85"/><line x1="${cx-22}" x2="${cx+22}" y1="${y0-md*sc}" y2="${y0-md*sc}" stroke="var(--bg)" stroke-width="3"/><text x="${cx}" y="${y0+20}" text-anchor="middle">${n}</text>`});const cx=x0+40+3*col;g+=`<circle cx="${cx}" cy="${y0-9.5*sc}" r="4.5" fill="currentColor"/>`;return svg(g,240)};
+
+/* ---------- state ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let ratings=store.get("dmdrill.r",{});
+let filter=store.get("dmdrill.f","all"),newOnly=store.get("dmdrill.n",false),reviewOnly=false;
+let order=[],pos=0,hints=0,showK=false,showA=false;
+const drafts={};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(){return Q.filter(q=>(filter==="all"||q.ch===filter)&&(!newOnly||q.n)&&(!reviewOnly||ratings[q.id]==="again"||ratings[q.id]==="part"))}
+function rebuild(keepId){const p=pool();order=shuffle(p.map(q=>q.id));pos=Math.max(0,keepId?order.indexOf(keepId):0);reset();render()}
+function reset(){hints=0;showK=false;showA=false}
+const chips=document.getElementById("chips");
+function renderChips(){const keys=["all",...Object.keys(CH)];chips.innerHTML=keys.map(k=>{const n=k==="all"?Q.length:Q.filter(q=>q.ch===k).length;return `<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${k==="all"?"All chapters":CH[k]}<span class="n">${n}</span></button>`}).join("")+`<label class="tog"><input type="checkbox" id="newOnly" ${newOnly?"checked":""}> Only topics new this year (not in the 2019 exam)</label>`+(reviewOnly?`<button class="chip" id="exitReview" aria-pressed="true">Review mode on ✕</button>`:"")}
+const card=document.getElementById("card");
+function render(){
+  renderChips();renderProg();
+  if(!order.length){card.innerHTML=`<div class="empty"><h2 class="disp" style="font-size:30px;margin:0 0 8px">No question here</h2><p>${reviewOnly?"Nothing marked to review in this selection. Well done.":"Try another chapter or untick the filter."}</p></div>`;return}
+  const q=Q.find(x=>x.id===order[pos]);
+  const r=ratings[q.id];
+  card.innerHTML=`<div class="meta"><span class="marks">[${q.m}%]</span><span class="tag">${CH[q.ch]}</span>${q.n?`<span class="new">New this year</span>`:""}${q.echo?`<span class="echo">Like sample ${q.echo}</span>`:""}<span style="margin-left:auto" class="cnt">Question ${pos+1} of ${order.length}</span></div>
+  <div class="qbody"><div class="qtext">${q.q}</div>${q.fig?`<div class="fig">${FIG[q.fig]()}</div>`:""}
+  <label for="draft" style="display:block;margin-top:14px;font-weight:600;font-size:15px">Your answer (draft, not saved after you leave)</label><textarea id="draft" class="draft" placeholder="Choice → why → why not the alternative…">${esc(drafts[q.id]||"")}</textarea></div>
+  <div class="btns"><button class="b" id="bh" ${hints>=q.h.length?"disabled":""}>Hint ${Math.min(hints+1,q.h.length)} of ${q.h.length}</button><button class="b" id="bk">${showK?"Hide":"Show"} key points</button><button class="b pri" id="ba">${showA?"Hide":"Reveal"} expected answer</button></div>
+  ${hints?`<div class="rev"><h3>Hints</h3><ul>${q.h.slice(0,hints).map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+  ${showK?`<div class="rev"><h3>Key points to remember</h3><ul>${q.k.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}
+  ${showA?`<div class="rev ans"><h3>Expected answer</h3>${q.a}<div class="why"><b>Why this answer:</b> ${q.w}</div></div>`:""}
+  <div class="rate"><span>How did you do?</span>${[["got","Nailed it"],["part","Partly"],["again","Review again"]].map(([v,l])=>`<button class="rb" data-r="${v}" aria-pressed="${r===v}">${l}</button>`).join("")}<div class="nav"><button class="b" id="bp" aria-label="Previous question">←</button><button class="b pri" id="bn">Next question →</button></div></div>`;
+  const d=document.getElementById("draft");d.addEventListener("input",()=>{drafts[q.id]=d.value});
+}
+function renderProg(){const el=document.getElementById("prog");el.innerHTML=Object.keys(CH).map(k=>{const qs=Q.filter(q=>q.ch===k),t=qs.length,c={got:0,part:0,again:0};qs.forEach(q=>{if(ratings[q.id])c[ratings[q.id]]++});const done=c.got+c.part+c.again;return `<div class="row"><span>${CH[k]}</span><div class="bar" aria-hidden="true"><i style="width:${c.got/t*100}%;background:var(--ok)"></i><i style="width:${c.part/t*100}%;background:var(--mid)"></i><i style="width:${c.again/t*100}%;background:var(--red)"></i></div><span class="cnt">${done}/${t}</span></div>`}).join("")}
+function cur(){return Q.find(x=>x.id===order[pos])}
+function act(a){const q=cur();if(!q)return;
+  if(a==="h"&&hints<q.h.length)hints++;
+  else if(a==="k")showK=!showK;
+  else if(a==="a")showA=!showA;
+  else if(a==="n"){pos=(pos+1)%order.length;reset()}
+  else if(a==="p"){pos=(pos-1+order.length)%order.length;reset()}
+  render();if(a==="n"||a==="p")card.scrollIntoView({block:"start",behavior:"smooth"})}
+card.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="bh")act("h");else if(t.id==="bk")act("k");else if(t.id==="ba")act("a");else if(t.id==="bn")act("n");else if(t.id==="bp")act("p");
+  else if(t.dataset.r){const q=cur();ratings[q.id]=ratings[q.id]===t.dataset.r?undefined:t.dataset.r;if(!ratings[q.id])delete ratings[q.id];store.set("dmdrill.r",ratings);render()}});
+chips.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.id==="exitReview"){reviewOnly=false;rebuild();return}filter=t.dataset.f;store.set("dmdrill.f",filter);rebuild()});
+chips.addEventListener("change",e=>{if(e.target.id==="newOnly"){newOnly=e.target.checked;store.set("dmdrill.n",newOnly);rebuild()}});
+document.getElementById("reviewBtn").addEventListener("click",()=>{reviewOnly=true;rebuild()});
+const resetBtn=document.getElementById("resetBtn");let armed=false;
+resetBtn.addEventListener("click",()=>{if(!armed){armed=true;resetBtn.textContent="Click again to confirm reset";setTimeout(()=>{armed=false;resetBtn.textContent="Reset my ratings"},3000);return}ratings={};store.set("dmdrill.r",ratings);armed=false;resetBtn.textContent="Reset my ratings";render()});
+document.addEventListener("keydown",e=>{if(e.target.matches("textarea,input"))return;const k=e.key.toLowerCase();if(["n","p","h","k","a"].includes(k))act(k);if(e.key==="ArrowRight")act("n");if(e.key==="ArrowLeft")act("p")});
+rebuild();
+}
+</script>
+</body>
+</html>
